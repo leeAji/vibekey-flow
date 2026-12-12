@@ -33,8 +33,12 @@ final class EventDispatcher {
                 postShortcut(s)
             case .scroll(let pixels):
                 postScroll(pixels: pixels)
+            case .scrollToBottom:
+                postScrollToBottom()
             case .toggleApps(let primary, let secondary):
                 toggleApps(primary: primary, secondary: secondary)
+            case .cycleApps(let apps):
+                cycleApps(apps: apps)
             case .invokeMenu(let path):
                 invokeFrontmostMenu(path: path)
             }
@@ -87,6 +91,19 @@ final class EventDispatcher {
         activateApp(bundleIdentifier: targetID)
     }
 
+    private func cycleApps(apps: [String]) {
+        guard !apps.isEmpty else { return }
+        let current = NSWorkspace.shared.frontmostApplication?.bundleIdentifier?.lowercased() ?? ""
+        let lowerList = apps.map { $0.lowercased() }
+        let nextIndex: Int
+        if let idx = lowerList.firstIndex(of: current) {
+            nextIndex = (idx + 1) % apps.count
+        } else {
+            nextIndex = 0
+        }
+        activateApp(bundleIdentifier: apps[nextIndex])
+    }
+
     private func activateApp(bundleIdentifier: String) {
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) {
             let cfg = NSWorkspace.OpenConfiguration()
@@ -137,6 +154,25 @@ final class EventDispatcher {
             wheel3: 0
         ) else { return }
         event.post(tap: .cghidEventTap)
+    }
+
+    private func postScrollToBottom() {
+        ensureCursorInsideFrontmostWindow()
+        for i in 0..<5 {
+            let delay = Double(i) * 0.012
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self,
+                      let event = CGEvent(
+                          scrollWheelEvent2Source: self.source,
+                          units: .pixel,
+                          wheelCount: 1,
+                          wheel1: -12000,
+                          wheel2: 0,
+                          wheel3: 0
+                      ) else { return }
+                event.post(tap: .cghidEventTap)
+            }
+        }
     }
 
     private func ensureCursorInsideFrontmostWindow() {

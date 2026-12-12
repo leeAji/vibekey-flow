@@ -11,7 +11,7 @@
 ![Platform](https://img.shields.io/badge/macOS-13%2B%20(Apple%20Silicon%20%2F%20Intel)-000000?logo=apple&logoColor=white)
 ![Language](https://img.shields.io/badge/Swift-Pure%20Native-F05138?logo=swift&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/Dependencies-Zero-2ea44f)
-![Tests](https://img.shields.io/badge/Unit%20Tests-75%20Passing-2ea44f)
+![Tests](https://img.shields.io/badge/Unit%20Tests-83%20Passing-2ea44f)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 </div>
@@ -33,7 +33,7 @@
 | 官方客户端体积大、资源占用高 | 纯 Apple 原生框架（Swift + AppKit + IOKit + CoreAudio），编译产物仅 **~2.9 MB**，零 Electron、零第三方依赖 |
 | 物理键位太少（3 键 + 1 旋钮） | 内置 **18 路多手势 + 和弦引擎**：支持单/双/三击、长按、连发退格（180ms）、**按住旋钮 + 旋转**、**按住第三键 + 旋转**，和弦触发后自动抑制松手误触 |
 | 连续快速按语音键容易被输入法吞麦 | 语音键按住 0ms 直通 `Fn`，内置 **`620ms` 极速连按冷却自动补发机制**，实测连续 10 段快说 10/10 零漏麦 |
-| 切到不同软件要手动换配置 | 自动监听前台 App 秒切预设，开箱内置 **Antigravity**、**微信**、**全局默认**，支持界面内联录制任意快捷键与 JSON 导出/导入 |
+| 切到不同软件要手动换配置 | 自动监听前台 App 秒切预设，开箱内置 **Antigravity**、**Codex (ChatGPT)**、**微信**、**全局默认**，支持界面内联录制任意快捷键与 JSON 导出/导入 |
 | 微信等自绘窗口滚轮/切会话难控 | 内置**智能前台窗口定位滚屏**（鼠标在窗外也能滚聊天区）+ **原生 macOS AX 菜单栏驱动**（无缝切上下会话与未读） |
 | 外接 4K/5K 多屏提示错位或抢焦点 | 无抢焦磨砂胶囊 HUD，按当前鼠标所在屏幕 `visibleFrame` 自动居中贴底展示（可关闭） |
 | 换台 Mac（家里 MBP ⇄ 公司 Mac mini）要重调 | 一行脚本从源码编译安装，零 Homebrew / SwiftPM 依赖，配置文件单文件迁移 |
@@ -53,7 +53,7 @@
 git clone https://github.com/leeAji/vibekey-flow.git
 cd vibekey-flow
 
-# 运行全部 75 项单元测试 + 编译原生二进制 + 安装到 /Applications/VibeKey Flow.app + 自动启动
+# 运行全部 83 项单元测试 + 编译原生二进制 + 安装到 /Applications/VibeKey Flow.app + 自动启动
 zsh build.sh --install --launch
 ```
 
@@ -101,18 +101,43 @@ VibeKey Flow 随前台应用自动切换以下内置方案，你也可以随时�
 | **语音键 · 按住** | 按住语音输入，松手上屏 | `Fn`（0ms 直通 + 620ms 防吞麦） |
 | **确认键 ✓ · 单击 / 长按** | 发送消息 / 输入框换行 | `↩` / `⇧↩` |
 | **第三键 × · 单击** | 退出搜索 / 关闭浮层 | `⎋` |
-| **第三键 × · 双击** | 一键切回 Antigravity | 原生 `toggleApps` |
+| **第三键 × · 双击** | 三端统一轮切（`AGY → Codex → 微信`） | 原生 `cycleApps` |
 | **第三键 × · 长按（0.40s）** | **连续退格删字**（每 180ms 删一字，松手即停） | `Repeat ⌫ (180ms)` |
 | **旋钮 · 左旋 / 右旋** | **免鼠标定位平滑滚屏**（鼠标在微信窗外也能滚消息区） | Smart Scroll `+64px` / `-64px` |
 | **旋钮 · 按住 + 左 / 右旋** | **切换上一个 / 下一个聊天会话** | 原生 AX 菜单 `显示 › 上/下一会话` |
 | **旋钮 · 单击 / 双击** | 搜索聊天 / **跳转下一条未读会话** | `⌘F` / 原生 AX 菜单 |
-| **旋钮 · 三击 / 长按** | 一键切回 Antigravity / 关闭当前窗口 | `toggleApps` / `⌘W` |
+| **旋钮 · 三击 / 长按** | 三端统一轮切（`AGY → Codex → 微信`） / 关闭当前窗口 | `cycleApps` / `⌘W` |
 
-### 3. Antigravity（`com.google.antigravity` · 100% 单手盲操）
+### 3. Codex / ChatGPT Desktop（`com.openai.codex` · 零插件直连）
 
 > [!TIP]
-> 语音键（`Fn`）、`⎋` 取消、长按退格删字、`Antigravity ⇄ 微信` 一键横跳均为系统原生能力，零配置即用。
-> 其余 `⌃⌥*` 进阶快捷键遵循统一的 [Vibe Coding 遥控器指令桥协议](https://github.com/leeAji/sayall-vibe-coding/blob/main/bridge/PROTOCOL.md)，配合支持该协议的桌面端插件即可解锁全套无鼠标盲操（若你使用其他 AI 工具，如 Claude Code / Codex / CodeBuddy / Cursor，也可在设置页新增对应预设并自由录制任意快捷键）。
+> 为在 ChatGPT Desktop 中启用 **第三键双击 / 三击直调思考等级**，在 `~/.codex/keybindings.json` 写入以下两项原生命令映射即可（如已打开 ChatGPT，保存后重启一次生效）：
+> ```json
+> [
+>   { "command": "composer.increaseReasoningEffort", "key": "Ctrl+Alt+]" },
+>   { "command": "composer.decreaseReasoningEffort", "key": "Ctrl+Alt+[" }
+> ]
+> ```
+
+| 物理动作 | 功能说明 | 底层动作 / 信号 |
+| :--- | :--- | :--- |
+| **语音键 · 按住** | 按住说话，松手上屏 | `Fn`（0ms + 620ms 防吞麦） |
+| **确认键 ✓ · 单击** | 发送消息 / 审批确认（不绑双击防误发） | `↩` |
+| **确认键 ✓ · 长按（0.45s）** | **一键回到底部**（自动落位内容区连发大步长滚轮） | 原生 `scrollToBottom` |
+| **第三键 × · 单击** | 返回 / 关浮层 / 停止生成 | `⎋` |
+| **第三键 × · 双击 / 三击** | **思考等级升档 ↑ / 降档 ↓**（与 Antigravity 肌肉记忆统一） | `⌃⌥]` / `⌃⌥[` |
+| **第三键 × · 长按（0.40s）** | **丝滑连续退格删字**（180ms 节奏，松手即停） | `Repeat ⌫ (180ms)` |
+| **旋钮 · 左旋 / 右旋** | 免鼠标依赖平滑滚屏 | Smart Scroll `±64px` |
+| **旋钮 · 按住 + 左 / 右旋** | **切换上 / 下一个侧边栏对话** | `⌘⌥[` / `⌘⌥]`（200ms 节流） |
+| **旋钮 · 单击 / 长按** | 留空防误触 | 未绑定 |
+| **旋钮 · 双击** | 新建对话 | `⌘N` |
+| **旋钮 · 三击** | **三端统一轮切 `AGY → Codex → 微信`**（0ms 瞬发） | 原生 `cycleApps` |
+
+### 4. Antigravity（`com.google.antigravity` · 100% 单手盲操）
+
+> [!TIP]
+> 语音键（`Fn`）、`⎋` 取消、长按退格删字、`AGY → Codex → 微信` 三端轮切均为系统原生能力，零配置即用。
+> 其余 `⌃⌥*` 进阶快捷键遵循统一的 [Vibe Coding 遥控器指令桥协议](https://github.com/leeAji/sayall-vibe-coding/blob/main/bridge/PROTOCOL.md)，配合支持该协议的桌面端插件即可解锁全套无鼠标盲操（若你使用其他 AI 工具，如 Claude Code / CodeBuddy / Cursor，也可在设置页新增对应预设并自由录制任意快捷键）。
 
 | 物理动作 | 功能说明 | 发送信号 |
 | :--- | :--- | :--- |
@@ -126,7 +151,7 @@ VibeKey Flow 随前台应用自动切换以下内置方案，你也可以随时�
 | **旋钮 · 按住 + 左 / 右旋** | 普通页切上/下对话；**模型面板打开时降/升思考深度** | `⌃⌥↑` / `⌃⌥↓`（180ms 节流） |
 | **旋钮 · 单击** | 打开模型面板 / 浮层开着时直接确认收起 | `⌃⌥M` |
 | **旋钮 · 双击** | 新建对话（已在新建页再双击直接弹项目菜单） | `⌃⌥N` |
-| **旋钮 · 三击** | **一键横跳 `Antigravity ⇄ 微信`**（0ms 瞬发） | 原生 `toggleApps` |
+| **旋钮 · 三击** | **三端统一轮切 `AGY → Codex → 微信`**（0ms 瞬发） | 原生 `cycleApps` |
 | **旋钮 · 长按（1.20s）** | AI 输出中急停中断 / 新建页弹项目菜单 | `⌃⌥P` |
 
 ---
@@ -145,7 +170,7 @@ curl -s -X POST http://127.0.0.1:41905/light -d '{"mode":1}'
 # 3. 弹出底部无抢焦磨砂胶囊 HUD
 curl -s -X POST http://127.0.0.1:41905/hud -d '{"title":"构建完成","subtitle":"VibeKey Flow"}'
 
-# 4. 锁定指定预设或恢复自动切换（auto / antigravity / wechat / default）
+# 4. 锁定指定预设或恢复自动切换（auto / antigravity / codex / wechat / default）
 curl -s -X POST http://127.0.0.1:41905/profile -d '{"id":"auto"}'
 ```
 
@@ -162,14 +187,14 @@ curl -s -X POST http://127.0.0.1:41905/profile -d '{"id":"auto"}'
   │   ├── HIDProtocol.swift       # AU05 64B TEA 加密协议编解码
   │   ├── HIDDeviceManager.swift  # IOKit HID 热插拔连接与官方软件礼让
   │   ├── GestureEngine.swift     # 18 路多手势 / 三击 / 长按连发 / 和弦 / 语音防吞麦状态机
-  │   ├── EventDispatcher.swift   # CGEvent 派发、智能窗口滚屏、AX 原生菜单、App 横跳
+  │   ├── EventDispatcher.swift   # CGEvent 派发、智能窗口滚屏/一键回底、AX 原生菜单、多应用轮切
   │   ├── ProfileStore.swift      # 预设持久化、Schema 迁移与 JSON 导入导出
   │   ├── AudioInput.swift        # CoreAudio 麦克风枚举与默认输入切换
   │   ├── HUDController.swift     # 多屏自适应无抢焦磨砂胶囊 HUD
   │   ├── LocalAPIServer.swift    # 127.0.0.1:41905 轻量回环 HTTP 服务
   │   ├── SettingsWindow.swift    # 3-Tab 原生 AppKit 设置窗与快捷键录制器
   │   └── App.swift               # 菜单栏主入口与权限自检
-  ├── Tests/VibeKeyFlowTests.swift # 75 项核心逻辑单元测试
+  ├── Tests/VibeKeyFlowTests.swift # 83 项核心逻辑单元测试
   └── build.sh                     # 零依赖测试、编译、签名与安装脚本
   ```
 - **单独运行单元测试**：

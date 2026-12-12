@@ -205,12 +205,13 @@ func testGestureEngine() {
     expect(chordOutputs.count == 1, "Third hold+rotate fired once and suppressed Esc/Cancel")
     if case .trigger(let slot, _) = chordOutputs[0] { expect(slot == .thirdHoldRight, "Slot is thirdHoldRight") } else { expect(false, "Expected thirdHoldRight") }
 
-    // 2.6b Built-in Antigravity v6 defaults: confirmDouble=disabled, thirdDouble=⌃⌥], thirdTriple=⌃⌥[, thirdLong=repeat ⌫, dialTriple=toggleApps
+    // 2.6b Built-in Antigravity v9 defaults: confirmDouble=disabled, thirdDouble=⌃⌥], thirdTriple=⌃⌥[, thirdLong=repeat ⌫, dialTriple=cycleApps
+    let expectedCycle: ActionKind = .cycleApps(apps: ["com.google.antigravity", "com.openai.codex", "com.tencent.xinWeChat"])
     expect(!antigravity.action(for: .confirmDouble).isEnabled, "Confirm double disabled for 0ms safe send")
     expect(antigravity.action(for: .thirdDouble).kind == .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.rightBracket, modifiers: [.control, .option])), "Antigravity thirdDouble raises effort")
     expect(antigravity.action(for: .thirdTriple).kind == .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.leftBracket, modifiers: [.control, .option])), "Antigravity thirdTriple lowers effort")
     expect(antigravity.action(for: .thirdLong).kind == .repeatShortcut(shortcut: KeyShortcut(keyCode: KeyCodeCatalog.deleteKey), intervalMs: 180), "Antigravity thirdLong continuous Backspace")
-    expect(antigravity.action(for: .dialTriple).kind == .toggleApps(primary: "com.google.antigravity", secondary: "com.tencent.xinWeChat"), "Antigravity dialTriple toggles AGY/WeChat")
+    expect(antigravity.action(for: .dialTriple).kind == expectedCycle, "Antigravity dialTriple cycles AGY -> Codex -> WeChat")
     expect(!antigravity.action(for: .thirdHoldLeft).isEnabled && !antigravity.action(for: .thirdHoldRight).isEnabled, "Cross-key thirdHold disabled by default for one-hand ergonomics")
 
     // 2.7 Plain dial scroll in Antigravity: cursor-independent ⌃⌥, / ⌃⌥. with 0ms throttle
@@ -232,10 +233,20 @@ func testProfileStore() {
     defer { try? FileManager.default.removeItem(at: tmpDir) }
 
     let store = ProfileStore(fileURL: cfgURL)
+    let expectedCycle: ActionKind = .cycleApps(apps: ["com.google.antigravity", "com.openai.codex", "com.tencent.xinWeChat"])
     expect(store.resolveProfile(forBundleID: "com.google.antigravity").id == "antigravity", "Antigravity bundle route")
+    expect(store.resolveProfile(forBundleID: "com.openai.codex").id == "codex", "Codex bundle route")
     expect(store.resolveProfile(forBundleID: "com.tencent.xinWeChat").id == "wechat", "WeChat bundle route")
     expect(store.resolveProfile(forBundleID: "com.apple.Safari").id == "default", "Unknown app routes to default")
     expect(store.resolveProfile(forBundleID: "com.apple.Safari", lockedProfileID: "antigravity").id == "antigravity", "Locked profile overrides auto route")
+
+    // Codex profile defaults verification
+    let codex = store.profile(byID: "codex")!
+    expect(codex.action(for: .confirmLong).kind == .scrollToBottom, "Codex confirmLong scrolls to bottom")
+    expect(codex.action(for: .thirdDouble).kind == .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.rightBracket, modifiers: [.control, .option])), "Codex thirdDouble raises effort")
+    expect(codex.action(for: .thirdTriple).kind == .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.leftBracket, modifiers: [.control, .option])), "Codex thirdTriple lowers effort")
+    expect(!codex.action(for: .dialClick).isEnabled && !codex.action(for: .dialLong).isEnabled, "Codex dialClick and dialLong disabled by default")
+    expect(codex.action(for: .dialTriple).kind == expectedCycle, "Codex dialTriple cycles AGY -> Codex -> WeChat")
 
     // JSON round-trip after mutation
     var wechat = store.profile(byID: "wechat")!
@@ -244,7 +255,8 @@ func testProfileStore() {
 
     let reloaded = ProfileStore(fileURL: cfgURL)
     expect(reloaded.profile(byID: "wechat")?.action(for: .dialDouble).label == "TestMute", "Persisted JSON reload")
-    expect(reloaded.profile(byID: "wechat")?.action(for: .thirdDouble).kind == .toggleApps(primary: "com.google.antigravity", secondary: "com.tencent.xinWeChat"), "toggleApps Codable round-trip")
+    expect(reloaded.profile(byID: "wechat")?.action(for: .thirdDouble).kind == expectedCycle, "cycleApps Codable round-trip")
+    expect(reloaded.profile(byID: "codex")?.action(for: .confirmLong).kind == .scrollToBottom, "scrollToBottom Codable round-trip")
     expect(reloaded.profile(byID: "wechat")?.action(for: .thirdLong).kind == .repeatShortcut(shortcut: KeyShortcut(keyCode: KeyCodeCatalog.deleteKey), intervalMs: 180), "repeatShortcut Codable round-trip")
     expect(reloaded.profile(byID: "wechat")?.action(for: .dialHoldLeft).kind == .invokeMenu(path: ["显示", "显示上一个会话"]), "invokeMenu Codable round-trip")
 
@@ -255,6 +267,7 @@ func testProfileStore() {
     let upgraded = ProfileStore(fileURL: cfgURL)
     expect(upgraded.config.schemaVersion == ProfileConfigFile.currentSchemaVersion, "Legacy schema v1 auto-migrates to latest")
     expect(upgraded.profile(byID: "antigravity") != nil, "Upgraded store contains Antigravity defaults")
+    expect(upgraded.profile(byID: "codex") != nil, "Upgraded store contains Codex defaults")
     expect(upgraded.profile(byID: "wechat")?.action(for: .dialDouble).kind == .invokeMenu(path: ["显示", "显示下一个未读会话"]), "WeChat dialDouble next unread menu")
 }
 

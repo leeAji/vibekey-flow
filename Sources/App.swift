@@ -457,7 +457,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 return .ok(["ok": true])
             case ("POST", "/profile"):
                 guard let body = req.jsonObject(), let id = body["id"] as? String else {
-                    return .badRequest("Provide JSON {\"id\": \"auto\"|\"antigravity\"|\"wechat\"|\"default\"}")
+                    return .badRequest("Provide JSON {\"id\": \"auto\"|\"antigravity\"|\"codex\"|\"wechat\"|\"default\"}")
                 }
                 if id == "auto" || id.isEmpty {
                     self.lockedProfileID = nil
@@ -575,10 +575,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case 2: newSpec = ActionSpec(kind: .holdModifier(.fn), label: "语音输入")
         case 3: newSpec = ActionSpec(kind: .scroll(pixels: 56), label: "向上滚动")
         case 4: newSpec = ActionSpec(kind: .scroll(pixels: -56), label: "向下滚动")
-        case 5: newSpec = ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.returnKey)), label: "确认")
-        case 6: newSpec = ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.escapeKey)), label: "Esc")
-        case 7: newSpec = ActionSpec(kind: .toggleApps(primary: "com.google.antigravity", secondary: "com.tencent.xinWeChat"), label: "切换 AGY ⇄ 微信")
-        case 8: newSpec = ActionSpec(kind: .repeatShortcut(shortcut: KeyShortcut(keyCode: KeyCodeCatalog.deleteKey), intervalMs: 180), label: "连续退格删字")
+        case 5: newSpec = ActionSpec(kind: .scrollToBottom, label: "一键回到底部")
+        case 6: newSpec = ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.returnKey)), label: "确认")
+        case 7: newSpec = ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.escapeKey)), label: "Esc")
+        case 8: newSpec = ActionSpec(kind: .cycleApps(apps: ["com.google.antigravity", "com.openai.codex", "com.tencent.xinWeChat"]), label: "轮切 AGY → Codex → 微信")
+        case 9: newSpec = ActionSpec(kind: .repeatShortcut(shortcut: KeyShortcut(keyCode: KeyCodeCatalog.deleteKey), intervalMs: 180), label: "连续退格删字")
         default: return
         }
         profile.set(newSpec, for: slot)
@@ -622,7 +623,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func resetProfiles() {
         store.resetToBuiltIn()
         recomputeActiveProfile(announce: false)
-        hud.show(title: "已恢复内置默认预设", subtitle: "Antigravity / 微信 / 全局默认")
+        hud.show(title: "已恢复内置默认预设", subtitle: "Antigravity / Codex / 微信 / 全局默认")
     }
 
     @objc func chooseProfileMode(_ sender: NSPopUpButton) {

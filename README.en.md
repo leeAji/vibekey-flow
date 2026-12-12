@@ -11,7 +11,7 @@ Pure Swift + AppKit · Zero Dependencies · ~2.9 MB · Turn 3 Keys + 1 Dial into
 ![Platform](https://img.shields.io/badge/macOS-13%2B%20(Apple%20Silicon%20%2F%20Intel)-000000?logo=apple&logoColor=white)
 ![Language](https://img.shields.io/badge/Swift-Pure%20Native-F05138?logo=swift&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/Dependencies-Zero-2ea44f)
-![Tests](https://img.shields.io/badge/Unit%20Tests-75%20Passing-2ea44f)
+![Tests](https://img.shields.io/badge/Unit%20Tests-83%20Passing-2ea44f)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 </div>
@@ -33,7 +33,7 @@ Pure Swift + AppKit · Zero Dependencies · ~2.9 MB · Turn 3 Keys + 1 Dial into
 | Heavy Electron vendor apps | Pure Apple frameworks (`Swift`, `AppKit`, `IOKit`, `CoreAudio`), ~2.9 MB native app, zero third-party dependencies |
 | Only 3 buttons + 1 dial | **18-slot gesture & chord engine**: single/double/triple click, long press, 180ms continuous repeat backspace, **hold-dial + rotate**, **hold-key3 + rotate**, with automatic post-chord release suppression |
 | Rapid back-to-back voice presses dropped by IME | 0ms hold-through `Fn` paired with a built-in **`620ms` IME cooldown re-press buffer** so rapid utterances never drop |
-| Switching apps manually | Auto-detects frontmost app (`Antigravity`, `WeChat`, `Global Default`) with inline shortcut recording & single-file JSON import/export |
+| Switching apps manually | Auto-detects frontmost app (`Antigravity`, `Codex (ChatGPT)`, `WeChat`, `Global Default`) with inline shortcut recording & single-file JSON import/export |
 | Custom-rendered apps (e.g. Qt WeChat) ignore background scroll | **Smart window-targeted scrolling** (scrolls the active chat pane even when your pointer is outside the window) + **native macOS AX menu bar invocation** |
 | Multi-monitor (4K / 5K) HUD overlap | Non-activating frosted HUD pill positioned dynamically on the active display's `visibleFrame` (toggleable) |
 | Moving across Macs | Builds from source with just Xcode Command Line Tools — no Homebrew, CocoaPods, or SwiftPM required |
@@ -53,7 +53,7 @@ Pure Swift + AppKit · Zero Dependencies · ~2.9 MB · Turn 3 Keys + 1 Dial into
 git clone https://github.com/leeAji/vibekey-flow.git
 cd vibekey-flow
 
-# Run all 75 unit tests, compile native app, install to /Applications/VibeKey Flow.app & launch
+# Run all 83 unit tests, compile native app, install to /Applications/VibeKey Flow.app & launch
 zsh build.sh --install --launch
 ```
 
@@ -91,18 +91,43 @@ Open **Menu Bar → Settings → Profiles & Gestures** anytime to customize or r
 | :--- | :--- | :--- |
 | **Voice Key · Hold** | Hold-to-talk dictation | `Fn` (0ms + 620ms re-press guard) |
 | **Confirm ✓ · Click / Long** | Send message / Insert newline | `↩` / `⇧↩` |
-| **Key 3 × · Click / Double** | Escape / Switch back to Antigravity | `⎋` / native `toggleApps` |
+| **Key 3 × · Click / Double** | Escape / Cycle apps (`AGY → Codex → WeChat`) | `⎋` / native `cycleApps` |
 | **Key 3 × · Long (0.40s)** | **Continuous Backspace delete** | `Repeat ⌫ (180ms)` |
 | **Dial · Rotate Left / Right** | **Smart chat scrolling** (even with cursor outside window) | Smart Scroll `±64px` |
 | **Dial · Hold + Rotate** | **Previous / Next chat session** | Native AX Menu (`Show › Prev/Next Chat`) |
 | **Dial · Click / Double** | Search chats / **Jump to next unread chat** | `⌘F` / Native AX Menu |
-| **Dial · Triple / Long** | Switch back to Antigravity / Close window | `toggleApps` / `⌘W` |
+| **Dial · Triple / Long** | Cycle apps (`AGY → Codex → WeChat`) / Close window | `cycleApps` / `⌘W` |
 
-### 3. Antigravity (`com.google.antigravity` · One-Handed Workflow)
+### 3. Codex / ChatGPT Desktop (`com.openai.codex` · Zero-Plugin Setup)
 
 > [!TIP]
-> Voice (`Fn`), `⎋`, continuous repeat delete, and `Antigravity ⇄ WeChat` app switching work natively everywhere.
-> The `⌃⌥*` commands follow the shared [Vibe Coding Remote Bridge Protocol](https://github.com/leeAji/sayall-vibe-coding/blob/main/bridge/PROTOCOL.md). Using Claude Code, Codex, CodeBuddy, or Cursor? Add a per-app profile and record any shortcut inline in Settings.
+> To enable **Key 3 Double / Triple-click reasoning effort stepping** in ChatGPT Desktop, add these two native bindings to `~/.codex/keybindings.json` (restart ChatGPT once if already open):
+> ```json
+> [
+>   { "command": "composer.increaseReasoningEffort", "key": "Ctrl+Alt+]" },
+>   { "command": "composer.decreaseReasoningEffort", "key": "Ctrl+Alt+[" }
+> ]
+> ```
+
+| Physical Gesture | Action | Signal / Mechanism |
+| :--- | :--- | :--- |
+| **Voice Key · Hold** | Hold-to-talk dictation | `Fn` (0ms + 620ms re-press guard) |
+| **Confirm ✓ · Click** | Send message / approve action (no double-click to prevent misfire) | `↩` |
+| **Confirm ✓ · Long (0.45s)** | **Jump to bottom** (auto-targets content pane with rapid downward wheel burst) | Native `scrollToBottom` |
+| **Key 3 × · Click** | Dismiss overlay / stop generation | `⎋` |
+| **Key 3 × · Double / Triple** | **Reasoning effort Up ↑ / Down ↓** (same muscle memory as Antigravity) | `⌃⌥]` / `⌃⌥[` |
+| **Key 3 × · Long (0.40s)** | **Continuous Backspace delete** | `Repeat ⌫ (180ms)` |
+| **Dial · Rotate Left / Right** | Mouse-independent smooth scrolling | Smart Scroll `±64px` |
+| **Dial · Hold + Rotate** | **Previous / Next sidebar thread** | `⌘⌥[` / `⌘⌥]` (200ms throttle) |
+| **Dial · Click / Long** | Unbound (prevents accidental triggers) | None |
+| **Dial · Double** | New conversation | `⌘N` |
+| **Dial · Triple** | **Cycle `AGY → Codex → WeChat`** (0ms) | Native `cycleApps` |
+
+### 4. Antigravity (`com.google.antigravity` · One-Handed Workflow)
+
+> [!TIP]
+> Voice (`Fn`), `⎋`, continuous repeat delete, and `AGY → Codex → WeChat` app cycling work natively everywhere.
+> The `⌃⌥*` commands follow the shared [Vibe Coding Remote Bridge Protocol](https://github.com/leeAji/sayall-vibe-coding/blob/main/bridge/PROTOCOL.md). Using Claude Code, CodeBuddy, or Cursor? Add a per-app profile and record any shortcut inline in Settings.
 
 | Physical Gesture | Action | Signal |
 | :--- | :--- | :--- |
@@ -116,7 +141,7 @@ Open **Menu Bar → Settings → Profiles & Gestures** anytime to customize or r
 | **Dial · Hold + Rotate** | Switch prev/next chat · **Model panel open: adjust reasoning effort** | `⌃⌥↑` / `⌃⌥↓` (180ms throttle) |
 | **Dial · Click** | Toggle Model & Reasoning panel / confirm open overlay | `⌃⌥M` |
 | **Dial · Double** | New conversation (press again on new chat to pick project) | `⌃⌥N` |
-| **Dial · Triple** | **Instant toggle `Antigravity ⇄ WeChat`** (0ms) | Native `toggleApps` |
+| **Dial · Triple** | **Cycle `AGY → Codex → WeChat`** (0ms) | Native `cycleApps` |
 | **Dial · Long (1.20s)** | Stop active generation / New chat project picker | `⌃⌥P` |
 
 ---
@@ -135,7 +160,7 @@ curl -s -X POST http://127.0.0.1:41905/light -d '{"mode":1}'
 # Trigger frosted HUD notification
 curl -s -X POST http://127.0.0.1:41905/hud -d '{"title":"Build Passed","subtitle":"VibeKey Flow"}'
 
-# Lock profile or restore auto switching (auto / antigravity / wechat / default)
+# Lock profile or restore auto switching (auto / antigravity / codex / wechat / default)
 curl -s -X POST http://127.0.0.1:41905/profile -d '{"id":"auto"}'
 ```
 

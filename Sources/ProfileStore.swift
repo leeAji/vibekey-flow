@@ -41,7 +41,7 @@ public struct AppProfile: Codable, Equatable, Identifiable {
 }
 
 public struct ProfileConfigFile: Codable, Equatable {
-    public static let currentSchemaVersion = 8
+    public static let currentSchemaVersion = 9
 
     public var schemaVersion: Int
     public var timings: GestureTimings
@@ -77,9 +77,10 @@ public final class ProfileStore {
 
     public static func builtInProfiles() -> [AppProfile] {
         let ctrlAlt: KeyModifiers = [.control, .option]
-        let toggleAgyWechat = ActionSpec(
-            kind: .toggleApps(primary: "com.google.antigravity", secondary: "com.tencent.xinWeChat"),
-            label: "切换 AGY ⇄ 微信"
+        let cmdAlt: KeyModifiers = [.command, .option]
+        let cycleCoreApps = ActionSpec(
+            kind: .cycleApps(apps: ["com.google.antigravity", "com.openai.codex", "com.tencent.xinWeChat"]),
+            label: "轮切 AGY → Codex → 微信"
         )
         let repeatDelete = ActionSpec(
             kind: .repeatShortcut(shortcut: KeyShortcut(keyCode: KeyCodeCatalog.deleteKey), intervalMs: 180),
@@ -104,10 +105,37 @@ public final class ProfileStore {
                 .dialRight: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.period, modifiers: ctrlAlt)), label: "向下滚屏/选下项"),
                 .dialClick: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.keyM, modifiers: ctrlAlt)), label: "模型/思考面板"),
                 .dialDouble: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.keyN, modifiers: ctrlAlt)), label: "新对话/选项目"),
-                .dialTriple: toggleAgyWechat,
+                .dialTriple: cycleCoreApps,
                 .dialLong: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.keyP, modifiers: ctrlAlt)), label: "急停/选项目"),
                 .dialHoldLeft: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.upArrow, modifiers: ctrlAlt)), label: "上一对话/思考↓", throttleMs: 180),
                 .dialHoldRight: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.downArrow, modifiers: ctrlAlt)), label: "下一对话/思考↑", throttleMs: 180),
+                .thirdHoldLeft: .disabled,
+                .thirdHoldRight: .disabled,
+            ]
+        )
+
+        let codex = AppProfile(
+            id: "codex",
+            name: "Codex (ChatGPT)",
+            bundleIdentifiers: ["com.openai.codex"],
+            isDefault: false,
+            bindings: [
+                .voiceHold: ActionSpec(kind: .holdModifier(.fn), label: "语音输入"),
+                .confirmClick: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.returnKey)), label: "发送消息"),
+                .confirmDouble: .disabled,
+                .confirmLong: ActionSpec(kind: .scrollToBottom, label: "一键回到底部"),
+                .thirdClick: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.escapeKey)), label: "返回/关浮层"),
+                .thirdDouble: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.rightBracket, modifiers: ctrlAlt)), label: "思考升档 ↑"),
+                .thirdTriple: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.leftBracket, modifiers: ctrlAlt)), label: "思考降档 ↓"),
+                .thirdLong: repeatDelete,
+                .dialLeft: ActionSpec(kind: .scroll(pixels: 64), label: "向上滚屏"),
+                .dialRight: ActionSpec(kind: .scroll(pixels: -64), label: "向下滚屏"),
+                .dialClick: .disabled,
+                .dialDouble: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.keyN, modifiers: [.command])), label: "新建对话"),
+                .dialTriple: cycleCoreApps,
+                .dialLong: .disabled,
+                .dialHoldLeft: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.leftBracket, modifiers: cmdAlt)), label: "上一对话", throttleMs: 200),
+                .dialHoldRight: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.rightBracket, modifiers: cmdAlt)), label: "下一对话", throttleMs: 200),
                 .thirdHoldLeft: .disabled,
                 .thirdHoldRight: .disabled,
             ]
@@ -124,14 +152,14 @@ public final class ProfileStore {
                 .confirmDouble: .disabled,
                 .confirmLong: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.returnKey, modifiers: [.shift])), label: "换行"),
                 .thirdClick: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.escapeKey)), label: "取消/关闭"),
-                .thirdDouble: toggleAgyWechat,
+                .thirdDouble: cycleCoreApps,
                 .thirdTriple: .disabled,
                 .thirdLong: repeatDelete,
                 .dialLeft: ActionSpec(kind: .scroll(pixels: 64), label: "上翻聊天"),
                 .dialRight: ActionSpec(kind: .scroll(pixels: -64), label: "下翻聊天"),
                 .dialClick: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.keyF, modifiers: [.command])), label: "搜索聊天", showHUD: true),
                 .dialDouble: ActionSpec(kind: .invokeMenu(path: ["显示", "显示下一个未读会话"]), label: "下一未读会话", showHUD: true),
-                .dialTriple: toggleAgyWechat,
+                .dialTriple: cycleCoreApps,
                 .dialLong: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.keyW, modifiers: [.command])), label: "关闭窗口", showHUD: true),
                 .dialHoldLeft: ActionSpec(kind: .invokeMenu(path: ["显示", "显示上一个会话"]), label: "上一微信会话", showHUD: true, throttleMs: 220),
                 .dialHoldRight: ActionSpec(kind: .invokeMenu(path: ["显示", "显示下一个会话"]), label: "下一微信会话", showHUD: true, throttleMs: 220),
@@ -151,14 +179,14 @@ public final class ProfileStore {
                 .confirmDouble: .disabled,
                 .confirmLong: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.returnKey, modifiers: [.shift])), label: "换行"),
                 .thirdClick: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.escapeKey)), label: "Esc"),
-                .thirdDouble: toggleAgyWechat,
+                .thirdDouble: cycleCoreApps,
                 .thirdTriple: .disabled,
                 .thirdLong: repeatDelete,
                 .dialLeft: ActionSpec(kind: .scroll(pixels: 52), label: "向上滚动"),
                 .dialRight: ActionSpec(kind: .scroll(pixels: -52), label: "向下滚动"),
                 .dialClick: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.spaceKey)), label: "空格"),
                 .dialDouble: .disabled,
-                .dialTriple: toggleAgyWechat,
+                .dialTriple: cycleCoreApps,
                 .dialLong: .disabled,
                 .dialHoldLeft: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.upArrow)), label: "上方向", throttleMs: 100),
                 .dialHoldRight: ActionSpec(kind: .shortcut(KeyShortcut(keyCode: KeyCodeCatalog.downArrow)), label: "下方向", throttleMs: 100),
@@ -167,7 +195,7 @@ public final class ProfileStore {
             ]
         )
 
-        return [antigravity, wechat, fallback]
+        return [antigravity, codex, wechat, fallback]
     }
 
     public func resolveProfile(forBundleID bundleID: String?, lockedProfileID: String? = nil) -> AppProfile {

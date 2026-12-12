@@ -186,7 +186,7 @@ extension App {
 
             let quick = NSPopUpButton()
             quick.controlSize = .small
-            quick.addItems(withTitles: ["快速设定…", "未绑定", "Fn 按住", "平滑上滚 (+56px)", "平滑下滚 (-56px)", "Enter ↩", "Esc ⎋", "切换 AGY ⇄ 微信", "连续退格删字 ⌫"])
+            quick.addItems(withTitles: ["快速设定…", "未绑定", "Fn 按住", "平滑上滚 (+56px)", "平滑下滚 (-56px)", "一键回到底部", "Enter ↩", "Esc ⎋", "轮切 AGY→Codex→微信", "连续退格删字 ⌫"])
             quick.tag = index
             quick.target = self
             quick.action = #selector(quickAssignSlot(_:))

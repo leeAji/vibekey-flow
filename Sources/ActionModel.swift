@@ -127,11 +127,13 @@ public enum ActionKind: Codable, Hashable {
     case shortcut(KeyShortcut)
     case repeatShortcut(shortcut: KeyShortcut, intervalMs: Int)
     case scroll(pixels: Int32)
+    case scrollToBottom
     case toggleApps(primary: String, secondary: String)
+    case cycleApps(apps: [String])
     case invokeMenu(path: [String])
 
     private enum CodingKeys: String, CodingKey {
-        case type, modifier, shortcut, intervalMs, pixels, primary, secondary, path
+        case type, modifier, shortcut, intervalMs, pixels, primary, secondary, apps, path
     }
 
     public init(from decoder: Decoder) throws {
@@ -150,10 +152,15 @@ public enum ActionKind: Codable, Hashable {
             self = .repeatShortcut(shortcut: s, intervalMs: max(30, interval))
         case "scroll":
             self = .scroll(pixels: try c.decode(Int32.self, forKey: .pixels))
+        case "scrollToBottom":
+            self = .scrollToBottom
         case "toggleApps":
             let p = try c.decode(String.self, forKey: .primary)
             let s = try c.decode(String.self, forKey: .secondary)
             self = .toggleApps(primary: p, secondary: s)
+        case "cycleApps":
+            let apps = try c.decode([String].self, forKey: .apps)
+            self = .cycleApps(apps: apps)
         case "invokeMenu":
             let path = try c.decode([String].self, forKey: .path)
             self = .invokeMenu(path: path)
@@ -180,10 +187,15 @@ public enum ActionKind: Codable, Hashable {
         case .scroll(let px):
             try c.encode("scroll", forKey: .type)
             try c.encode(px, forKey: .pixels)
+        case .scrollToBottom:
+            try c.encode("scrollToBottom", forKey: .type)
         case .toggleApps(let p, let s):
             try c.encode("toggleApps", forKey: .type)
             try c.encode(p, forKey: .primary)
             try c.encode(s, forKey: .secondary)
+        case .cycleApps(let apps):
+            try c.encode("cycleApps", forKey: .type)
+            try c.encode(apps, forKey: .apps)
         case .invokeMenu(let path):
             try c.encode("invokeMenu", forKey: .type)
             try c.encode(path, forKey: .path)
@@ -202,12 +214,25 @@ public enum ActionKind: Codable, Hashable {
         case .shortcut(let s): return s.displayString
         case .repeatShortcut(let s, let ms): return "连发 \(s.displayString) (\(ms)ms)"
         case .scroll(let px): return px > 0 ? "平滑上滚 (+\(px)px)" : "平滑下滚 (\(px)px)"
+        case .scrollToBottom: return "一键回到底部"
         case .toggleApps(let p, let s):
             let pName = p.split(separator: ".").last.map(String.init) ?? p
             let sName = s.split(separator: ".").last.map(String.init) ?? s
             return "切应用 \(pName) ⇄ \(sName)"
+        case .cycleApps(let apps):
+            let names = apps.map { Self.friendlyAppName(for: $0) }
+            return "轮切 " + names.joined(separator: " → ")
         case .invokeMenu(let path):
             return "菜单 " + path.joined(separator: " › ")
+        }
+    }
+
+    private static func friendlyAppName(for bundleID: String) -> String {
+        switch bundleID.lowercased() {
+        case "com.google.antigravity": return "AGY"
+        case "com.openai.codex": return "Codex"
+        case "com.tencent.xinwechat": return "微信"
+        default: return bundleID.split(separator: ".").last.map(String.init) ?? bundleID
         }
     }
 }
