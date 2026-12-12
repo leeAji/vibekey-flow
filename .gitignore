@@ -1,0 +1,7 @@
+.DS_Store
+build/
+*.log
+*.swp
+.swiftpm/
+.build/
+profiles.local.json
